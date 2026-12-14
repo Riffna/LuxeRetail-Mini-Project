@@ -11,7 +11,7 @@ on:
 
 jobs:
   build-and-test:
-    name: Build and Test Microservices
+    name: Build, Test and Security Scan
     runs-on: ubuntu-latest
 
     steps:
@@ -32,3 +32,27 @@ jobs:
       - name: Build and Test Order Service
         working-directory: order-service
         run: mvn -B clean verify
+
+      - name: Build Inventory Docker Image
+        run: docker build -t luxeretail-inventory:1.0 ./inventory-service
+
+      - name: Build Order Docker Image
+        run: docker build -t luxeretail-order:1.0 ./order-service
+
+      - name: Scan Inventory Image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: luxeretail-inventory:1.0
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          timeout: 15m
+
+      - name: Scan Order Image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: luxeretail-order:1.0
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          timeout: 15m
