@@ -1,5 +1,5 @@
-package com.luxeretail.order_service.controller;
 
+package com.luxeretail.order_service.controller;
 
 import com.luxeretail.order_service.entity.CustomerOrder;
 import com.luxeretail.order_service.service.OrderService;
@@ -28,7 +28,7 @@ public class OrderController {
     public CustomerOrder getOrderById(@PathVariable Long id) {
         return orderService.getOrderById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Order not found"));
+                        new IllegalArgumentException("Order not found"));
     }
 
     @PostMapping
@@ -36,6 +36,12 @@ public class OrderController {
     public CustomerOrder createOrder(
             @Valid @RequestBody CustomerOrder order) {
         return orderService.createOrder(order);
+    }
+
+    // Cancel an order and restore inventory stock
+    @PutMapping("/{id}/cancel")
+    public CustomerOrder cancelOrder(@PathVariable Long id) {
+        return orderService.cancelOrder(id);
     }
 
     // Handle invalid order requests

@@ -1,5 +1,5 @@
-package com.luxeretail.order_service.service;
 
+package com.luxeretail.order_service.service;
 
 import com.luxeretail.order_service.entity.CustomerOrder;
 import com.luxeretail.order_service.repository.OrderRepository;
@@ -75,6 +75,33 @@ public class OrderService {
 
         // Step 5: Save confirmed order
         order.setStatus("CONFIRMED");
+
+        return orderRepository.save(order);
+    }
+
+    // Cancel an order and restore the inventory stock
+    public CustomerOrder cancelOrder(Long id) {
+
+        // Step 1: Find the order
+        CustomerOrder order = orderRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Order not found"));
+
+        // Step 2: Check whether the order can be cancelled
+        if (!"CONFIRMED".equalsIgnoreCase(order.getStatus())) {
+            throw new IllegalArgumentException(
+                    "Only confirmed orders can be cancelled");
+        }
+
+        // Step 3: Restore the product stock in Inventory Service
+        restClient.put()
+                .uri("/api/products/{id}/restore-stock?quantity={quantity}",
+                        order.getProductId(), order.getQuantity())
+                .retrieve()
+                .toBodilessEntity();
+
+        // Step 4: Update the order status
+        order.setStatus("CANCELLED");
 
         return orderRepository.save(order);
     }

@@ -27,7 +27,8 @@ public class ProductController {
     @GetMapping("/{id}")
     public Product getProductById(@PathVariable Long id) {
         return productService.getProductById(id)
-                .orElseThrow(() -> new ProductNotFoundException("Product not found"));
+                .orElseThrow(() ->
+                        new ProductNotFoundException("Product not found"));
     }
 
     @PostMapping
@@ -48,6 +49,14 @@ public class ProductController {
             @PathVariable Long id,
             @RequestParam Integer quantity) {
         return productService.reduceStock(id, quantity);
+    }
+
+    // Restore stock when an order is cancelled
+    @PutMapping("/{id}/restore-stock")
+    public Product restoreStock(
+            @PathVariable Long id,
+            @RequestParam Integer quantity) {
+        return productService.restoreStock(id, quantity);
     }
 
     @DeleteMapping("/{id}")

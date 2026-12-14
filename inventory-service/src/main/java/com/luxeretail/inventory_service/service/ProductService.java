@@ -51,14 +51,37 @@ public class ProductService {
                         new ProductController.ProductNotFoundException("Product not found"));
 
         if (quantity == null || quantity <= 0) {
-            throw new IllegalArgumentException("Quantity must be greater than zero");
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero");
         }
 
         if (product.getStockQuantity() < quantity) {
-            throw new IllegalArgumentException("Insufficient stock available");
+            throw new IllegalArgumentException(
+                    "Insufficient stock available");
         }
 
-        product.setStockQuantity(product.getStockQuantity() - quantity);
+        product.setStockQuantity(
+                product.getStockQuantity() - quantity
+        );
+
+        return productRepository.save(product);
+    }
+
+    // Restore stock when an order is cancelled
+    public Product restoreStock(Long id, Integer quantity) {
+
+        Product product = productRepository.findById(id)
+                .orElseThrow(() ->
+                        new ProductController.ProductNotFoundException("Product not found"));
+
+        if (quantity == null || quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero");
+        }
+
+        product.setStockQuantity(
+                product.getStockQuantity() + quantity
+        );
 
         return productRepository.save(product);
     }
