@@ -40,7 +40,7 @@ jobs:
         run: docker build -t luxeretail-order:1.0 ./order-service
 
       - name: Scan Inventory Image with Trivy
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
           image-ref: luxeretail-inventory:1.0
